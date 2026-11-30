@@ -1,11 +1,23 @@
 ;Elias Robles Program
-;THis program will play tictactoe
+;This program will play tictactoe
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 			.ORIG x3000
-			JSR CLEARSCREEN			;Clear the screen to black; GOOD1
-			JSR DRAWH				;Draw the rows for tictactoe; GOOD1
-			JSR DRAWV				;Draw the columns for tictactoe; GOOD1
+			JSR CLEARSCREEN			;Clear the screen to black
+			AND R0, R0, #0			;Mask
+			ADD R0, R0, #15			;Add 30
+			ADD R0, R0, #15			;
+			JSR DRAWH				;Draw the rows for tictactoe
+			ADD R0, R0, #15			;Add 30
+			ADD R0, R0, #15			;
+			JSR DRAWH				;Draw the rows for tictactoe
+			AND R0, R0, #0			;Mask
+			ADD R0, R0, #15			;Add 30
+			ADD R0, R0, #15			;
+			JSR DRAWV				;Draw the columns for tictactoe
+			ADD R0, R0, #15			;Add 30
+			ADD R0, R0, #15			;
+			JSR DRAWV				;Draw the columns for tictactoe
 TICTACTOE	JSR TURN				;Determine the turn, Starts on O; GOOD1
 			LD R0, TURNCOUNT		;Branch if turncount is negative
 			BRn GAMEOVER			;
@@ -18,56 +30,49 @@ RETRY		JSR GETMOV				;Get the next move for tictactoe; GOOD1
 			BRnzp TICTACTOE 		;Repeat for next turn	
 GAMEOVER	HALT					;End Program			
 DRAWH		ST R7, SAVER7			;R7 store address
-			LD R0, CURRCOLORW		;R0 white color
-			LD R1, CORDROW			;R1 is current cord
+			ST R1, SAVER1			;
+			ST R2, SAVER2			;
+			ST R3, SAVER3			;
+			ADD R1, R0, #0			;R1 is the beginning point
+			ADD R1, R1, R1			;multiply by itself to 128
+			ADD R1, R1, R1			;multiply by itself to 128
+			ADD R1, R1, R1			;multiply by itself to 128
+			ADD R1, R1, R1			;multiply by itself to 128
+			ADD R1, R1, R1			;multiply by itself to 128
+			ADD R1, R1, R1			;multiply by itself to 128
+			ADD R1, R1, R1			;multiply by itself to 128
+			LD R2, VRAMBEGIN		;R0 white color
+			ADD R1, R1, R2			;Equation xC000+(Y*128)
+			LD R2, CURRCOLORW			;
 			LD R3, PIXELCOUNT		;90 pixel count
-			LD R4, STRIDE			;128 stride
-			AND R5, R5, #0			;
-			ADD R5, R5, #1			;Counter for two rows
-LOOP1		STR R0, R1, #0			;write pixel
+LOOP1		STR R2, R1, #0			;write pixel
 			ADD R1, R1, #1			;increment to next pixel
 			ADD R3, R3, #-1			;decrement counter
 			BRp LOOP1				;Repeat until pixel counter is 0
-			ADD R5, R5, #-1			;Decrement counter newrow
-			BRn RETURNROW			;Return the program
-			LD R3, PIXELCOUNT		;90 pixel count
-			ADD R5, R5, #15			;R5 counter #30
-			ADD R5, R5, #15			;
-NEWROW		ADD R1, R1, R4			;Add #128 to row
-			ADD R5, R5, #-1			;decrement counter
-			BRp NEWROW				;LOOP
-			LD R3, PIXELCOUNT		;Load pixel counter
-			NOT R3, R3				;~R3
-			ADD R3, R3, #1			;-R3
-			ADD R1, R1, R3			;Set pixel counter back 90 pixels
-			BRnzp LOOP1				;create new row
-RETURNROW	LD R7, SAVER7			;
+			LD R3, SAVER3			;
+			LD R2, SAVER2			;
+			LD R1, SAVER1			;
+			LD R7, SAVER7			;
 			RET						;
 DRAWV		ST R7, SAVER7			;
-			LD R0, CURRCOLORW		;
-			LD R1, CORDCOL			;
+			ST R1, SAVER1			;
+			ST R2, SAVER2			;
+			ST R3, SAVER3			;
+			ST R4, SAVER4			;
+			LD R1, VRAMBEGIN		;
+			ADD R1, R1, R0			;xC000+X
+			LD R2, CURRCOLORW		;
 			LD R3, PIXELCOUNT		;
 			LD R4, STRIDE			;
-			AND R5, R5, #0			;
-			ADD R5, R5, #1			;Counter for two rows
-LOOP2		STR R0, R1, #0			;write pixel
+LOOP2		STR R2, R1, #0			;write pixel
 			ADD R1, R1, R4 			;next row
 			ADD R3, R3, #-1			;decrement pixel counter
 			BRp LOOP2				;
-			ADD R5, R5, #-1			;Decrement counter newrow
-			BRn RETURNCOL			;Return the program
-			LD R3, PIXELCOUNT		;Load 90 pixels
-			NOT R4, R4				;~R4
-			ADD R4, R4, #1			;-R4
-NEWCOL		ADD R1, R1, R4 			;return to row origin
-			ADD R3, R3, #-1			;decrement counter
-			BRp NEWCOL				;Loop
-			ADD R1, R1, #15			;counter #30
-			ADD R1, R1, #15			;
-			LD R3, PIXELCOUNT		;load 90 pixels
-			LD R4, STRIDE			;R4=ROW
-			BRnzp LOOP2				;
-RETURNCOL	LD R7, SAVER7			;
+			LD R4, SAVER4			;
+			LD R3, SAVER3			;
+			LD R2, SAVER2			;
+			LD R1, SAVER1			;
+			LD R7, SAVER7			;
 			RET						;RETURN	
 TURN		ST R7, SAVER7			;SAVE
 			LD R6, TURNCOUNT		;Load amount of turns
@@ -97,9 +102,10 @@ GETMOV		ST R7, SAVER7			;SAVE
 			;If q is chosen, branch to qSEL	
 			LD R1, NEGq				;load negative q
 			ADD R2, R0, R1			;Compare
-			BRnp NUMTEST			;Move to next tests
-			ADD R0, R0, #9			;
-			BRz qSEL				;end the program branch
+			BRz ADD9				;
+			BRz NUMTEST				;Move to next tests
+ADD9		ADD R0, R0, #9			;q=9
+			BRnzp qSEL				;end the program branch
 NUMTEST		LD R1, ASCII8			;Loads x38
 			NOT R1, R1				;~R1
 			ADD R1, R1, #1			;-R1
@@ -118,14 +124,14 @@ ILLEGAL		AND R0, R0, #0			;mask
 			ADD R0, R0, #-1			;Add value into R0
 			ST R0, SAVER0			;Store R0
 COMPLETEGM	LD R7, SAVER7			;Load R7
-			LD R1, SAVER1			;Load R1
 			LD R2, SAVER2			;Load R2
+			LD R1, SAVER1			;Load R1
 			RET						;Return to funtion	
 GETADDRESS	ST R7, SAVER7			;SAVE
 			LD R0, SAVER0			;Load R0
 			BRn	COMPLETEGA			;RETURN if R0=-1
 			LEA R1, ADDRESSTABLE	;Load base of the address table
-			ADD R4, R1, #0			;Point to the address 
+			ADD R4, R1, R0			;Point to the address 
 			LDR R4, R4, #0			;Find the correct address in the table
 			ST R4, TEMPADDRESS		;Store address for DRAW B
 COMPLETEGA	LD R7, SAVER7			;Restore
@@ -133,7 +139,7 @@ COMPLETEGA	LD R7, SAVER7			;Restore
 GAMEMEMORY	ST R7, SAVER7			;SAVE
 			LD R0, SAVER0			;Load Cell
 			LEA R1, CELLTABLE		;Load the cell table
-			ADD R3, R1, R0			;
+			ADD R3, R1, R0			;point to the correct table in the cell
 			LDR R3, R3, #0			;Store a 1 inside of the register
 			LD R4, TURNBOOL			;LOAD X or O player
 			ADD R4, R4, #1			;Store 1 for O, 2 for X
@@ -141,6 +147,11 @@ GAMEMEMORY	ST R7, SAVER7			;SAVE
 			LD R7, SAVER7			;Load R7
 			RET						;
 DRAWB		ST R7, SAVER7			;SAVE
+			ST R0, SAVER0			;SAVE R1
+			ST R1, SAVER1			;
+			ST R2, SAVER2			;
+			ST R3, SAVER3			;
+			ST R4, SAVER4			;
 			LD R1, TURNBOOL			;Turn bool
 			BRz XDRAW				;BOOL
 			BRp ODRAW				;BOOL
@@ -150,20 +161,27 @@ XDRAW		LD R2, IMAGEX			;LOAD imageX
 ODRAW		LD R2, IMAGEO			;Load imageO
 			ST R2, CURRIMAGE		;Store image into temp data			
 DRAWIMAGE	LD R1, TEMPADDRESS		;Load beginning of program
-			LD R2, CURRIMAGE		;The current image
 			LD R3, BOXCOUNTER		;20 pixels
-			LD R4, STRIDE			;128 stride
-			LD R5, BOXCOUNTER		;20 pixels
-DROWS    	ADD R6, R3, #0			;This is the col counter
-DCOLS    	LDR R0, R2, #0			;
-			STR R0, R1, #0			;
-			ADD R1, R1, #1			;
-			ADD R2, R2, #1			;
-			ADD R6, R6, #-1			;
-			BRp DCOLS				;
-			ADD R1, R1, R4			;Add Stride
-			ADD R5, R5, #-1			;decrement counter
+			ST R3, ROWCOUNTER		;20 pixels from box counter
+DROWS    	LD R3, BOXCOUNTER		;restore counter for the box
+DCOLS    	LDR R0, R2, #0			;Load pixel
+			STR R0, R1, #0			;write pixel
+			ADD R1, R1, #1			;next pixel
+			ADD R2, R2, #1			;next sprite pixel
+			ADD R3, R3, #-1			;decrement counter
+			BRp DCOLS				;repeat
+			ST R2, SAVESPRITE		;store in sprite
+			LD R2, ROWOFFSET		;this is the stride for the box
+			ADD R1, R1, R2			;Start of a new row
+			LD R2, SAVESPRITE		;Restore sprite counter
+			LD R3, ROWCOUNTER		;remaining rows
+			ADD R3, R3, #-1			;decrement counter
+			ST R3, ROWCOUNTER		;store updated counter
 			BRp DROWS				;
+			LD R3, SAVER3			;
+			LD R2, SAVER2			;
+			LD R1, SAVER1			;
+			LD R0, SAVER0			;
 			LD R7, SAVER7			;
 			RET						;
 CLEARSCREEN	ST R7, SAVER7			;Store address
@@ -172,10 +190,10 @@ CLEARSCREEN	ST R7, SAVER7			;Store address
 			LD R3, VRAMEND			;videoRAM ending
 			NOT R4, R3				;NOT R3
 			ADD R4, R4, #1			;limit for image
-LOOPCLEAR1	STR R1, R2, #0			;clear pixel
+LOOPCLEAR	STR R1, R2, #0			;clear pixel
 			ADD R2, R2, #1			;load next pixel
 			ADD R5, R2, R4			;compare to find zero
-			BRnz LOOPCLEAR1			;LOOP CLEAR
+			BRnz LOOPCLEAR			;LOOP CLEAR
 			LD R7, SAVER7			;
 			RET						;return
 qSEL		LEA R0, PROMPTQUIT		;loads the quit message
@@ -183,21 +201,24 @@ qSEL		LEA R0, PROMPTQUIT		;loads the quit message
 			HALT					;halt program			
 			;DATA
 CURRCOLORW	.FILL x7FFF				;White pixel
-CORDROW		.FILL xCF00				;Start location for Rows
-CORDCOL		.FILL xC01E				;Start Location for Cols
+CURRIMAGE	.BLKW 1					;Address for the image
 PIXELCOUNT  .FILL x005A				;90 pixels in a row or column
 TURNCOUNT	.FILL #9				;Turn Counter
 TURNBOOL	.FILL x0000				;Toggle between 0 and 1, X is 0, O is 1
-PROMPTX		.STRINGZ "\nO move: "		;O move
-PROMPTO		.STRINGZ "\nX move: "		;X move
+PROMPTX		.STRINGZ "\nX move: "		;O move
+PROMPTO		.STRINGZ "\nO move: "		;X move
 PROMPTQUIT	.STRINGZ "\nQUIT"			;Quit
 IMAGEX		.FILL xA000				;Address of X image
 IMAGEO		.FILL xA200				;Address of O image
-CURRIMAGE	.FILL xA000				;Tempdata of image
+SAVESPRITE	.BLKW 1					;word for sprite
 VRAMBEGIN	.FILL xC000				;Start address of image
 VRAMEND		.FILL xFDFF				;End address of image
-SAVER0		.BLKW 1					;Save R0 data after GETMOV
-SAVER1		.BLKW 1					;SAVE R1 for GETMOV
+TEMPADDRESS	.FILL x0000				;Temp data for address
+SAVER0		.BLKW 1					;Save R0
+SAVER1		.BLKW 1					;Save R1
+SAVER2		.BLKW 1					;Save R2
+SAVER3		.BLKW 1					;Save R3
+SAVER4		.BLKW 1					;Save R4
 SAVER7		.BLKW 1					;SAVE R7 address
 NEGq		.FILL xFF8F 			;negative q
 ASCII0		.FILL x0030				;ASCII 0
@@ -205,6 +226,7 @@ ASCII8		.FILL x0038				;ASCII 9
 STRIDE		.FILL #128			   ;Convert to HEX later
 ROWOFFSET	.FILL #108				;Row offset for the boxes
 BOXCOUNTER	.FILL #20				;Counter for drawing the box
+ROWCOUNTER	.BLKW 1					;word for row counter
 ADDRESSTABLE						;This is the address table for the code
 	.FILL xC285						;Top Left
 	.FILL xC2A3						;Top Center
@@ -215,7 +237,7 @@ ADDRESSTABLE						;This is the address table for the code
 	.FILL xE085						;Bottom Left
 	.FILL xE0A3						;Bottom Center
 	.FILL xE0C1						;Bottom Right
-TEMPADDRESS	.FILL x0000				;Temp data for address
+
 CELLTABLE							;This is the address table for the cells, Use LDI and STI
 	.FILL x4010						;
 	.FILL x4011						;
